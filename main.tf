@@ -65,7 +65,7 @@ resource "aws_eip" "eip_nat" {
 
 
 resource "aws_nat_gateway" "public_nat" {
-  count = length(var.public_subnet_cidrs)
+  #count = length(var.public_subnet_cidrs)
   allocation_id = aws_eip.eip_nat.id
   subnet_id     = aws_subnet.demo_pub_sub[0].id
 
@@ -112,4 +112,22 @@ resource "aws_route_table" "pvt_rt" {
 }
 
 
-################################
+################################Route-table Associations#################
+
+
+resource "aws_route_table_association" "demo_public_rt_asociation" {
+  count = length(var.private_subnet_cidrs)
+  subnet_id      = aws_subnet.demo_pub_sub[count.index].id
+  route_table_id = aws_route_table.pub_rt.id
+  depends_on = [aws_route_table.pub_rt]
+}
+
+
+resource "aws_route_table_association" "demo_pvt_rt_asociation" {
+  count = length(var.private_subnet_cidrs)
+  subnet_id      = aws_subnet.demo_pvt_sub[count.index].id
+  route_table_id = aws_route_table.pub_rt.id
+  depends_on = [aws_route_table.pvt_rt]
+}
+
+
